@@ -57,10 +57,11 @@ export const StudyView = () => {
                 db.getCurrentUserObject()
             ]);
 
-            // Filter out drafts unless owned by current user
+            // Filter out drafts unless owned by current user, and filter by visibleIn
             const published = allQuizzes.filter(q =>
-                q.status === 'published' ||
-                (currentUser && q.createdBy === currentUser.id)
+                (q.status === 'published' ||
+                    (currentUser && q.createdBy === currentUser.id)) &&
+                (q.visibleIn !== 'practice') // Only show quizzes meant for Study or Both
             );
             published.sort((a, b) => a.title.localeCompare(b.title));
             setQuizzes(published);
@@ -170,10 +171,10 @@ export const StudyView = () => {
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500 h-full flex flex-col">
-            <div className="sticky top-0 z-40 bg-dark-900/95 backdrop-blur-md py-4 -mx-6 px-6 md:-mx-8 md:px-8 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 transition-all">
-                <div className="flex items-center gap-4">
-                    <h2 className="text-4xl font-bold text-white tracking-tight">{t('nav.study')}</h2>
-                    <span className="glass px-3 py-1 rounded-full text-xs font-bold text-slate-300 border border-white/10">
+            <div className="sticky top-0 z-40 bg-dark-900/95 backdrop-blur-md py-3 -mx-3 px-3 md:-mx-8 md:px-8 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-6 transition-all">
+                <div className="flex items-center gap-3">
+                    <h2 className="text-2xl md:text-4xl font-bold text-white tracking-tight">{t('nav.study')}</h2>
+                    <span className="glass px-2 py-0.5 rounded-full text-xs font-bold text-slate-300 border border-white/10">
                         {formatNumber(filteredQuizzes.length)} {t('library.sets')}
                     </span>
                 </div>
@@ -229,9 +230,9 @@ export const StudyView = () => {
                         const isLocked = group?.password && !unlockedGroups.includes(groupName) && !isMasterUnlocked;
 
                         return (
-                            <div key={groupName} className="animate-in fade-in slide-in-from-bottom-4 duration-500 p-6 rounded-2xl border-2 border-slate-700/30 bg-slate-900/20 backdrop-blur-sm">
+                            <div key={groupName} className="animate-in fade-in slide-in-from-bottom-4 duration-500 p-3 md:p-6 rounded-2xl border-2 border-slate-700/30 bg-slate-900/20 backdrop-blur-sm">
                                 {!isSingleAndGeneral && (
-                                    <h3 className="text-2xl font-bold text-slate-200 mb-6 pl-1 flex items-center gap-3">
+                                    <h3 className="text-base md:text-2xl font-bold text-slate-200 mb-4 md:mb-6 pl-1 flex items-center gap-2 flex-wrap">
                                         <span className="w-8 h-8 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center text-sm"><FontAwesomeIcon icon={faLayerGroup} /></span>
                                         {groupName === 'General' ? t('admin.generalGroup') : groupName}
                                         {group?.password && (
@@ -253,26 +254,26 @@ export const StudyView = () => {
                                                     <span className="uppercase tracking-wider text-[10px]">{t('status.locked')}</span>
                                                 </button>
                                             ) : (
-                                                <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 text-emerald-400 border-emerald-500/20 ml-2" title="Password verified">
-                                                    <FontAwesomeIcon icon={faUnlock} />
-                                                    <span className="uppercase tracking-wider text-[10px]">{t('status.unlocked')}</span>
+                                                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 text-emerald-400 border-emerald-500/20 ml-2">
+                                                    <FontAwesomeIcon icon={faUnlock} className="text-[10px]" />
+                                                    <span className="uppercase tracking-wider text-[10px]">Unlocked</span>
                                                 </div>
                                             )
                                         )}
                                     </h3>
                                 )}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 md:gap-6">
                                     {groupedQuizzes[groupName].map(q => (
                                         <button
                                             key={q.id}
                                             onClick={() => handleStartClick(q.id)}
-                                            className="glass-card p-6 flex flex-col h-full text-left hover:border-pink-500/50 transition-all group relative overflow-hidden"
+                                            className="glass-card p-3 md:p-6 flex flex-col h-full text-left hover:border-pink-500/50 transition-all group relative overflow-hidden"
                                         >
                                             <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-pink-500/10 to-transparent rounded-bl-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity" />
 
-                                            <div className="flex justify-between items-start mb-4">
-                                                <div className="w-12 h-12 rounded-2xl bg-slate-800/50 flex items-center justify-center text-slate-400 group-hover:bg-pink-500 group-hover:text-white transition-colors shadow-inner">
-                                                    <FontAwesomeIcon icon={faBookOpen} />
+                                            <div className="flex justify-between items-start mb-2 md:mb-4">
+                                                <div className="w-9 h-9 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-slate-800/50 flex items-center justify-center text-slate-400 group-hover:bg-pink-500 group-hover:text-white transition-colors shadow-inner">
+                                                    <FontAwesomeIcon icon={faBookOpen} className="text-sm md:text-base" />
                                                 </div>
 
                                                 {/* Status Badge */}
@@ -324,16 +325,16 @@ export const StudyView = () => {
                                                 </div>
                                             </div>
 
-                                            <h3 className="font-bold text-lg text-white mb-2 line-clamp-2">{q.title}</h3>
+                                            <h3 className="font-bold text-sm md:text-lg text-white mb-1 md:mb-2 line-clamp-2">{q.title}</h3>
 
-                                            <div className="mt-auto flex items-center gap-3 text-xs text-slate-500">
-                                                <span className="bg-slate-800/50 px-2 py-1 rounded-lg border border-white/5 flex items-center gap-1.5">
-                                                    <FontAwesomeIcon icon={faLayerGroup} className="text-slate-500" />
-                                                    {formatNumber(q.cards.length)} {t('library.cards') || "Cards"}
+                                            <div className="mt-auto flex flex-wrap items-center gap-1 md:gap-3 text-xs text-slate-500">
+                                                <span className="bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-white/5 flex items-center gap-1">
+                                                    <FontAwesomeIcon icon={faLayerGroup} className="text-slate-500 text-[10px]" />
+                                                    <span className="text-[10px]">{formatNumber(q.cards.length)}</span>
                                                 </span>
-                                                <span className="bg-slate-800/50 px-2 py-1 rounded-lg border border-white/5 uppercase flex items-center gap-1.5">
-                                                    <FontAwesomeIcon icon={faGlobe} className="text-slate-500" />
-                                                    {t('lang.' + q.languageTarget.toLowerCase()) || q.languageTarget}
+                                                <span className="bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-white/5 uppercase flex items-center gap-1">
+                                                    <FontAwesomeIcon icon={faGlobe} className="text-slate-500 text-[10px]" />
+                                                    <span className="text-[10px]">{t('lang.' + q.languageTarget.toLowerCase()) || q.languageTarget}</span>
                                                 </span>
                                             </div>
                                         </button>

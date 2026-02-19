@@ -60,6 +60,7 @@
     "runner.report.accuracy": "الدقة",
     "runner.report.mistakes": "يحتاج إلى مراجعة",
     "runner.report.perfect": "درجة كاملة!",
+    "runner.report.perfectSub": "لقد أتقنتها!",
     "runner.report.review": "عناصر للتركيز عليها:",
     "runner.toast.excellent": "عمل ممتاز!",
     "runner.locked": "الاختبار مغلق",

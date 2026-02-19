@@ -95,10 +95,11 @@ export const LibraryView = () => {
             db.getCurrentUserObject()
         ]);
 
-        // Filter out drafts unless owned by current user
+        // Filter out drafts unless owned by current user, and filter by visibleIn
         const published = allQuizzes.filter(q =>
-            q.status === 'published' ||
-            (currentUser && q.createdBy === currentUser.id)
+            (q.status === 'published' ||
+                (currentUser && q.createdBy === currentUser.id)) &&
+            (q.visibleIn !== 'study') // Only show quizzes meant for Practice or Both
         );
         published.sort((a, b) => a.title.localeCompare(b.title));
         setQuizzes(published);
@@ -239,10 +240,10 @@ export const LibraryView = () => {
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500 h-full flex flex-col">
-            <div className="sticky top-0 z-40 bg-dark-900/95 backdrop-blur-md py-4 -mx-6 px-6 md:-mx-8 md:px-8 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 transition-all">
-                <div className="flex items-center gap-4">
-                    <h2 className="text-4xl font-bold text-white tracking-tight">{t('library.title')}</h2>
-                    <span className="glass px-3 py-1 rounded-full text-xs font-bold text-slate-300 border border-white/10">
+            <div className="sticky top-0 z-40 bg-dark-900/95 backdrop-blur-md py-3 -mx-3 px-3 md:-mx-8 md:px-8 border-b border-white/5 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-6 transition-all">
+                <div className="flex items-center gap-3">
+                    <h2 className="text-2xl md:text-4xl font-bold text-white tracking-tight">{t('library.title')}</h2>
+                    <span className="glass px-2 py-0.5 rounded-full text-xs font-bold text-slate-300 border border-white/10">
                         {formatNumber(filteredQuizzes.length)} {t('library.quizzes')}
                     </span>
                 </div>
@@ -299,45 +300,52 @@ export const LibraryView = () => {
                         const isLocked = group?.password && !unlockedGroups.includes(groupName) && !isMasterUnlocked;
 
                         return (
-                            <div key={groupName} className="animate-in fade-in slide-in-from-bottom-4 duration-500 p-6 rounded-2xl border-2 border-slate-700/30 bg-slate-900/20 backdrop-blur-sm">
+                            <div key={groupName} className="animate-in fade-in slide-in-from-bottom-4 duration-500 p-3 md:p-6 rounded-2xl border-2 border-slate-700/30 bg-slate-900/20 backdrop-blur-sm">
                                 {!isSingleAndGeneral && (
-                                    <h3 className="text-2xl font-bold text-slate-200 mb-6 pl-1 flex items-center gap-3">
+                                    <h3 className="text-base md:text-2xl font-bold text-slate-200 mb-4 md:mb-6 pl-1 flex items-center gap-2 flex-wrap">
                                         <span className="w-8 h-8 rounded-lg bg-primary-500/20 text-primary-400 flex items-center justify-center text-sm"><FontAwesomeIcon icon={faLayerGroup} /></span>
                                         {groupName === 'General' ? t('admin.generalGroup') : groupName}
-                                        {group?.password && isLocked && (
-                                            <button
-                                                onClick={() => {
-                                                    setGroupToUnlock(groupName);
-                                                    setPendingGroupUnlockQuiz(null); // Just unlocking, not starting a specific quiz yet
-                                                    setIsGroupPasswordModalOpen(true);
-                                                    setGroupPasswordInput('');
-                                                    setGroupPasswordError('');
-                                                    setShowGroupPassword(false);
-                                                }}
-                                                className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border bg-red-500/10 text-red-400 border-red-500/20 ml-2 animate-pulse hover:bg-red-500/20 transition-colors cursor-pointer"
-                                                title={t('action.clickToUnlock')}
-                                            >
-                                                <FontAwesomeIcon icon={faLink} />
-                                                <FontAwesomeIcon icon={faLock} />
-                                                <span className="uppercase tracking-wider text-[10px]">{t('status.locked')}</span>
-                                            </button>
+                                        {group?.password && (
+                                            isLocked ? (
+                                                <button
+                                                    onClick={() => {
+                                                        setGroupToUnlock(groupName);
+                                                        setPendingGroupUnlockQuiz(null);
+                                                        setIsGroupPasswordModalOpen(true);
+                                                        setGroupPasswordInput('');
+                                                        setGroupPasswordError('');
+                                                        setShowGroupPassword(false);
+                                                    }}
+                                                    className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold border bg-red-500/10 text-red-400 border-red-500/20 ml-2 animate-pulse hover:bg-red-500/20 transition-colors cursor-pointer"
+                                                    title={t('action.clickToUnlock')}
+                                                >
+                                                    <FontAwesomeIcon icon={faLink} />
+                                                    <FontAwesomeIcon icon={faLock} />
+                                                    <span className="uppercase tracking-wider text-[10px]">{t('status.locked')}</span>
+                                                </button>
+                                            ) : (
+                                                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 text-emerald-400 border-emerald-500/20 ml-2">
+                                                    <FontAwesomeIcon icon={faUnlock} className="text-[10px]" />
+                                                    <span className="uppercase tracking-wider text-[10px]">Unlocked</span>
+                                                </div>
+                                            )
                                         )}
                                         <span className="text-xs font-bold text-slate-500 bg-slate-800/50 px-2.5 py-1 rounded-full border border-white/5">{groupedQuizzes[groupName].length}</span>
                                     </h3>
                                 )}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 md:gap-6">
                                     {groupedQuizzes[groupName].map(q => {
                                         const hasActiveSession = sessions[q.id];
 
                                         return (
-                                            <div key={q.id} className="glass-card p-5 flex flex-col justify-between group h-full relative overflow-hidden ring-1 ring-white/5 hover:ring-primary-500/50">
+                                            <div key={q.id} className="glass-card p-3 md:p-5 flex flex-col justify-between group h-full relative overflow-hidden ring-1 ring-white/5 hover:ring-primary-500/50">
                                                 {/* Decor */}
                                                 <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary-500/10 to-transparent rounded-bl-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-                                                <div className="mb-4 relative z-10">
-                                                    <div className="flex justify-between items-start mb-4">
-                                                        <div className="w-12 h-12 rounded-2xl bg-slate-800/50 flex items-center justify-center text-slate-400 group-hover:bg-gradient-to-br group-hover:from-primary-500 group-hover:to-secondary-500 group-hover:text-white transition-all shadow-inner group-hover:shadow-lg group-hover:shadow-primary-500/20">
-                                                            <FontAwesomeIcon icon={faBookOpen} className="text-lg" />
+                                                <div className="mb-3 relative z-10">
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <div className="w-9 h-9 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-slate-800/50 flex items-center justify-center text-slate-400 group-hover:bg-gradient-to-br group-hover:from-primary-500 group-hover:to-secondary-500 group-hover:text-white transition-all shadow-inner">
+                                                            <FontAwesomeIcon icon={faBookOpen} className="text-sm md:text-lg" />
                                                         </div>
 
                                                         {/* Last Practiced Badge */}
@@ -347,7 +355,7 @@ export const LibraryView = () => {
 
                                                                 if (!lastPlayed) {
                                                                     return (
-                                                                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg text-slate-500 bg-slate-800/50 border border-slate-700/50">
+                                                                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-lg text-slate-500 bg-slate-800/50 border border-slate-700/50">
                                                                             {t('status.never')}
                                                                         </span>
                                                                     );
@@ -381,7 +389,7 @@ export const LibraryView = () => {
                                                                 }
 
                                                                 return (
-                                                                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-lg ${colorClass}`}>
+                                                                    <span className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-lg ${colorClass}`}>
                                                                         {text}
                                                                     </span>
                                                                 );
@@ -400,44 +408,44 @@ export const LibraryView = () => {
                                                         </>
                                                     )}
 
-                                                    <h3 className="font-bold text-lg text-white mb-2 line-clamp-2 leading-tight min-h-[3rem] group-hover:text-primary-300 transition-colors" title={q.title}>{q.title}</h3>
+                                                    <h3 className="font-bold text-sm md:text-lg text-white mb-1 md:mb-2 line-clamp-2 leading-tight group-hover:text-primary-300 transition-colors" title={q.title}>{q.title}</h3>
 
-                                                    <div className="flex gap-2 text-xs text-slate-400 mb-4">
-                                                        <span className="bg-slate-800/50 px-2 py-1 rounded-lg border border-white/5 flex items-center gap-1.5">
-                                                            <FontAwesomeIcon icon={faLayerGroup} className="text-slate-500" />
-                                                            {formatNumber(q.cards.length)} Cards
+                                                    <div className="flex flex-wrap gap-1 md:gap-2 text-xs text-slate-400 mb-2 md:mb-4">
+                                                        <span className="bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-white/5 flex items-center gap-1">
+                                                            <FontAwesomeIcon icon={faLayerGroup} className="text-slate-500 text-[10px]" />
+                                                            <span className="text-[10px]">{formatNumber(q.cards.length)}</span>
                                                         </span>
-                                                        <span className="bg-slate-800/50 px-2 py-1 rounded-lg border border-white/5 uppercase flex items-center gap-1.5">
-                                                            <FontAwesomeIcon icon={faGlobe} className="text-slate-500" />
-                                                            {q.languageTarget}
+                                                        <span className="bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-white/5 uppercase flex items-center gap-1">
+                                                            <FontAwesomeIcon icon={faGlobe} className="text-slate-500 text-[10px]" />
+                                                            <span className="text-[10px]">{q.languageTarget}</span>
                                                         </span>
                                                     </div>
                                                 </div>
 
                                                 <div className="mt-auto relative z-10">
                                                     {hasActiveSession ? (
-                                                        <div className="flex gap-2">
+                                                        <div className="flex gap-1.5">
                                                             <button
                                                                 onClick={() => handleStartClick(q.id, 'resume')}
-                                                                className="flex-1 bg-slate-800 hover:bg-gradient-to-r hover:from-primary-600 hover:to-secondary-600 text-white py-2.5 rounded-xl font-bold text-sm transition-all border border-white/10 hover:border-transparent flex items-center justify-center gap-2 group/btn shadow-lg hover:shadow-primary-500/25"
+                                                                className="flex-1 bg-slate-800 hover:bg-gradient-to-r hover:from-primary-600 hover:to-secondary-600 text-white py-2 rounded-xl font-bold text-xs transition-all border border-white/10 hover:border-transparent flex items-center justify-center gap-1.5 active:scale-95"
                                                             >
-                                                                <FontAwesomeIcon icon={faPlay} className="group-hover/btn:scale-110 transition-transform" />
+                                                                <FontAwesomeIcon icon={faPlay} />
                                                                 {t('action.resume')}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleStartClick(q.id, 'new')}
-                                                                className="px-3.5 py-2.5 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white rounded-xl transition-colors border border-white/10"
+                                                                className="px-2.5 py-2 bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white rounded-xl transition-colors border border-white/10 active:scale-95"
                                                                 title={t('action.restart')}
                                                             >
-                                                                <FontAwesomeIcon icon={faRedo} />
+                                                                <FontAwesomeIcon icon={faRedo} className="text-xs" />
                                                             </button>
                                                         </div>
                                                     ) : (
                                                         <button
                                                             onClick={() => handleStartClick(q.id, 'new')}
-                                                            className="w-full bg-slate-800 hover:bg-gradient-to-r hover:from-primary-600 hover:to-secondary-600 text-white py-2.5 rounded-xl font-bold text-sm transition-all border border-white/10 hover:border-transparent flex items-center justify-center gap-2 group/btn shadow-lg hover:shadow-primary-500/25"
+                                                            className="w-full bg-slate-800 hover:bg-gradient-to-r hover:from-primary-600 hover:to-secondary-600 text-white py-2 rounded-xl font-bold text-xs transition-all border border-white/10 hover:border-transparent flex items-center justify-center gap-1.5 active:scale-95"
                                                         >
-                                                            <FontAwesomeIcon icon={faPlay} className="group-hover/btn:scale-110 transition-transform" />
+                                                            <FontAwesomeIcon icon={faPlay} />
                                                             {t('action.start')}
                                                         </button>
                                                     )}

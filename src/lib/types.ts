@@ -39,6 +39,7 @@ export interface Quiz {
     password?: string;
     group?: string;
     autoStopTimeout?: number;
+    visibleIn?: 'practice' | 'study' | 'both';
     createdAt: Timestamp;
     updatedAt: Timestamp;
     deletedAt?: Timestamp;

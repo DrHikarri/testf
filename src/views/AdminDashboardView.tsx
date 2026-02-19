@@ -321,7 +321,7 @@ export const AdminDashboardView = () => {
                                 return (
                                     <div key={groupName} className="p-6 rounded-2xl border-2 border-dark-700/30 bg-dark-900/20 backdrop-blur-sm">
                                         {!isSingleAndGeneral && (
-                                            <h3 className="text-xl font-bold text-dark-300 mb-4 pl-1 border-b border-dark-800 pb-2 flex items-center gap-2 min-h-[40px]">
+                                            <h3 className="text-base md:text-xl font-bold text-dark-300 mb-4 pl-1 border-b border-dark-800 pb-2 flex flex-wrap items-center gap-2 min-h-[40px]">
                                                 {renamingGroup === groupName ? (
                                                     <div className="flex items-center gap-2 w-full">
                                                         <input
@@ -365,7 +365,7 @@ export const AdminDashboardView = () => {
                                         )}
                                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                                             {groupedQuizzes[groupName].map(q => (
-                                                <div key={q.id} className="bg-dark-900 p-5 rounded-2xl shadow-lg border border-dark-800 hover:border-primary-500/50 hover:shadow-primary-500/10 transition-all flex flex-col justify-between group h-full relative overflow-hidden">
+                                                <div key={q.id} className="bg-dark-900 p-3 md:p-5 rounded-2xl shadow-lg border border-dark-800 hover:border-primary-500/50 hover:shadow-primary-500/10 transition-all flex flex-col justify-between group h-full relative overflow-hidden">
                                                     {/* Decor */}
                                                     <div className="absolute top-0 right-0 p-12 bg-gradient-to-br from-dark-800/0 to-dark-800/50 rounded-bl-[100px] pointer-events-none transition-all" />
 
@@ -399,7 +399,7 @@ export const AdminDashboardView = () => {
                                                             </>
                                                         )}
 
-                                                        <h3 className="font-bold text-lg text-white mb-2 line-clamp-2 leading-tight min-h-[3rem]" title={q.title}>{q.title}</h3>
+                                                        <h3 className="font-bold text-sm md:text-lg text-white mb-2 line-clamp-2 leading-tight min-h-[2.5rem]" title={q.title}>{q.title}</h3>
 
                                                         <div className="flex gap-2 text-xs text-dark-400">
                                                             <span className="bg-dark-950 px-2 py-1 rounded border border-dark-800 flex items-center gap-1">
@@ -412,28 +412,28 @@ export const AdminDashboardView = () => {
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex gap-2 mt-auto relative z-10 pt-4 border-t border-dark-800/50">
+                                                    <div className="flex gap-1.5 mt-auto relative z-10 pt-3 border-t border-dark-800/50">
                                                         <button
                                                             onClick={() => handleEdit(q.id)}
-                                                            className="flex-1 bg-dark-800 hover:bg-primary-600 text-dark-200 hover:text-white py-2 rounded-lg font-bold text-xs transition-all border border-dark-700 hover:border-primary-500 flex items-center justify-center gap-2"
+                                                            className="flex-1 bg-dark-800 hover:bg-primary-600 text-dark-200 hover:text-white py-2 rounded-lg font-bold text-xs transition-all border border-dark-700 hover:border-primary-500 flex items-center justify-center gap-1.5"
                                                             title={t('editor.editQuiz')}
                                                         >
                                                             <FontAwesomeIcon icon={faEdit} />
-                                                            {t('action.edit')}
+                                                            <span className="hidden sm:inline">{t('action.edit')}</span>
                                                         </button>
                                                         <button
                                                             onClick={() => handleMoveClick(q.id, q.group || '')}
-                                                            className="px-3 py-2 bg-dark-950 hover:bg-dark-800 text-dark-400 hover:text-white rounded-lg transition-colors border border-dark-800"
+                                                            className="w-8 h-8 flex items-center justify-center bg-dark-950 hover:bg-dark-800 text-dark-400 hover:text-white rounded-lg transition-colors border border-dark-800"
                                                             title={t('admin.moveQuiz')}
                                                         >
-                                                            <FontAwesomeIcon icon={faFolderOpen} />
+                                                            <FontAwesomeIcon icon={faFolderOpen} className="text-xs" />
                                                         </button>
                                                         <button
                                                             onClick={() => confirmDelete(q.id)}
-                                                            className="px-3 py-2 bg-dark-950 hover:bg-red-500/10 text-dark-400 hover:text-red-400 rounded-lg transition-colors border border-dark-800 hover:border-red-500/30"
+                                                            className="w-8 h-8 flex items-center justify-center bg-dark-950 hover:bg-red-500/10 text-dark-400 hover:text-red-400 rounded-lg transition-colors border border-dark-800 hover:border-red-500/30"
                                                             title={t('action.delete')}
                                                         >
-                                                            <FontAwesomeIcon icon={faTrash} />
+                                                            <FontAwesomeIcon icon={faTrash} className="text-xs" />
                                                         </button>
                                                     </div>
                                                 </div>

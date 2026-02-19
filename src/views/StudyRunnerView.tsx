@@ -568,7 +568,7 @@ export const StudyRunnerView = () => {
                             <FontAwesomeIcon icon={faCheckCircle} className="text-2xl text-green-400" />
                         </div>
                         <h3 className="text-xl font-bold text-white mb-1">{t('runner.report.perfect')}</h3>
-                        <p className="text-green-200/70 text-sm">You nailed it!</p>
+                        <p className="text-green-200/70 text-sm">{t('runner.report.perfectSub')}</p>
                     </div>
                 )}
 
@@ -586,7 +586,7 @@ export const StudyRunnerView = () => {
 
     // MAIN GAME VIEW
     return (
-        <div className="flex flex-col h-full overflow-hidden pb-4 max-w-2xl mx-auto relative px-4">
+        <div className="flex flex-col h-full overflow-hidden pb-4 max-w-2xl mx-auto relative px-3 md:px-4">
             <AmbientBackground />
 
             {/* Header / Progress */}
@@ -613,18 +613,19 @@ export const StudyRunnerView = () => {
             </div>
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col items-center justify-center relative z-10 w-full overflow-y-auto custom-scrollbar">
+            <div className="flex-1 flex flex-col items-center justify-start relative z-10 w-full overflow-y-auto custom-scrollbar gap-2">
 
                 {/* Visual Card Container */}
                 <div className={clsx(
-                    "w-full bg-dark-800/40 backdrop-blur-xl rounded-[2rem] p-2 border border-white/10 shadow-2xl relative transition-all duration-500 overflow-visible min-h-[400px] flex flex-col",
+                    "w-full bg-dark-800/40 backdrop-blur-xl rounded-[2rem] p-2 border border-white/10 shadow-2xl relative transition-all duration-500 overflow-hidden flex flex-col",
                     gameState === 'listening' ? "ring-2 ring-primary-500/30 shadow-[0_0_50px_rgba(139,92,246,0.15)]" : ""
                 )}>
                     {promptImg && (
-                        <div className="w-full h-[180px] sm:h-[240px] bg-dark-900/50 rounded-[1.5rem] overflow-hidden mb-2 relative group cursor-pointer shadow-inner shrink-0" onClick={() => setZoomedImage(promptImg)}>
-                            <div className="absolute inset-0 bg-[url('/bg-pattern.png')] opacity-5 mix-blend-overlay"></div>
+                        <div
+                            className="w-full h-[220px] sm:h-[280px] bg-dark-900/50 rounded-[1.5rem] overflow-hidden mb-2 relative group cursor-pointer shadow-inner shrink-0"
+                            onClick={() => setZoomedImage(promptImg)}
+                        >
                             <img src={promptImg} alt="Prompt" className="w-full h-full object-contain p-2" />
-
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                                 <div className="bg-white/10 text-white p-3 rounded-full border border-white/20 backdrop-blur-md transform scale-90 group-hover:scale-100 transition-transform duration-300">
                                     <FontAwesomeIcon icon={faExpand} className="text-xl" />
@@ -633,7 +634,7 @@ export const StudyRunnerView = () => {
                         </div>
                     )}
 
-                    <div className="flex flex-col items-center justify-center p-4 text-center space-y-4 flex-1">
+                    <div className="flex flex-col items-center justify-center p-4 text-center space-y-4 flex-1 min-h-[80px]">
                         {/* HINT IMAGE */}
                         {hintImg && (
                             <div className="relative transform hover:scale-105 transition-transform duration-300 shrink-0">
@@ -645,7 +646,7 @@ export const StudyRunnerView = () => {
                         {/* HINT TEXT */}
                         {currentCard.promptHintText && (
                             <p className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-200 tracking-wide leading-tight drop-shadow-lg">
-                                "{currentCard.promptHintText}"
+                                &ldquo;{currentCard.promptHintText}&rdquo;
                             </p>
                         )}
 
@@ -748,9 +749,10 @@ export const StudyRunnerView = () => {
                     {gameState === 'prompt' ? t('runner.tapToSpeak') : gameState === 'listening' ? t('runner.listening') : t('action.start')}
                 </p>
 
-                <div className="mt-6 mx-auto max-w-lg p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-2xl text-xs sm:text-sm font-medium text-yellow-700 dark:text-yellow-200 text-center leading-relaxed backdrop-blur-md shadow-lg">
-                    <FontAwesomeIcon icon={faInfoCircle} className="mr-2" />
-                    {t('runner.micNote')}
+                {/* Mic note — compact pill style, doesn't crowd the mic button */}
+                <div className="mt-3 mx-auto max-w-lg flex items-start gap-2 px-3 py-2.5 bg-yellow-500/8 border border-yellow-500/20 rounded-2xl backdrop-blur-md shadow-sm">
+                    <FontAwesomeIcon icon={faInfoCircle} className="text-yellow-400/80 mt-0.5 shrink-0 text-xs" />
+                    <p className="text-[11px] leading-snug text-yellow-200/70 text-left">{t('runner.micNote')}</p>
                 </div>
             </div>
 

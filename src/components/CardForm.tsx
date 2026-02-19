@@ -128,23 +128,34 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-            <div className="bg-dark-900 border border-dark-800 rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-6 max-h-[90vh] overflow-y-auto">
-                <div className="flex justify-between items-center border-b border-dark-800 pb-4">
-                    <h3 className="text-xl font-bold text-white">
+        <div className="fixed inset-0 z-[100] flex flex-col justify-end md:items-center md:justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+            {/* Tap backdrop to dismiss */}
+            <div className="absolute inset-0 md:hidden" onClick={onCancel} />
+
+            {/* Mobile: bottom sheet | Desktop: centered dialog */}
+            <div className="relative w-full md:max-w-lg bg-dark-900 border-t md:border border-dark-800 rounded-t-3xl md:rounded-2xl shadow-2xl flex flex-col max-h-[92dvh] md:max-h-[90vh] animate-in slide-in-from-bottom-8 md:zoom-in-95 duration-300">
+                {/* Drag handle (mobile only) */}
+                <div className="flex justify-center pt-3 pb-1 md:hidden flex-shrink-0">
+                    <div className="w-10 h-1 bg-dark-700 rounded-full" />
+                </div>
+
+                {/* Header */}
+                <div className="flex justify-between items-center px-5 pt-2 pb-4 border-b border-dark-800 flex-shrink-0">
+                    <h3 className="text-lg font-bold text-white">
                         {initialCard ? t('card.edit') : t('card.new')}
                     </h3>
-                    <button onClick={onCancel} className="text-dark-400 hover:text-white transition-colors">
-                        <FontAwesomeIcon icon={faTimes} className="text-xl" />
+                    <button onClick={onCancel} className="w-8 h-8 flex items-center justify-center text-dark-400 hover:text-white hover:bg-dark-800 rounded-lg transition-colors">
+                        <FontAwesomeIcon icon={faTimes} />
                     </button>
                 </div>
 
-                <div className="space-y-4">
+                {/* Scrollable body */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4">
                     {/* Target Sentence */}
                     <div>
                         <label className="block text-xs font-bold uppercase text-dark-400 mb-2 tracking-wider">{t('card.target')}</label>
                         <textarea
-                            className="w-full p-3 rounded-xl bg-dark-950 border border-dark-800 text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-all font-bold text-lg resize-none custom-scrollbar"
+                            className="w-full p-3 rounded-xl bg-dark-950 border border-dark-800 text-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500 outline-none transition-all font-bold text-base resize-none custom-scrollbar"
                             value={targetSentence}
                             onChange={e => setTargetSentence(e.target.value)}
                             placeholder={t('card.targetPlaceholder')}
@@ -160,7 +171,7 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
                             className="w-full p-3 rounded-xl bg-dark-950 border border-dark-800 text-white focus:border-primary-500 outline-none transition-all text-sm"
                             value={variants}
                             onChange={e => setVariants(e.target.value)}
-                            placeholder={t('card.variantsPlaceholder')}
+                            placeholder="e.g. je suis, j'suis"
                         />
                     </div>
 
@@ -177,40 +188,37 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
                     </div>
 
                     {/* Assets Section */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-3">
                         {/* Main Image */}
                         <div
-                            className="bg-dark-950 border border-dashed border-dark-700 rounded-xl p-4 flex flex-col items-center justify-center text-center relative aspect-square group hover:border-primary-500/50 transition-colors focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/50"
+                            className="bg-dark-950 border border-dashed border-dark-700 rounded-xl p-3 flex flex-col items-center justify-center text-center relative aspect-square group hover:border-primary-500/50 transition-colors focus:outline-none focus:border-primary-500"
                             tabIndex={0}
                             onPaste={(e) => handlePaste(e, 'prompt')}
                         >
                             {promptImageSrc ? (
                                 <>
                                     <img src={promptImageSrc} alt="Prompt" className="obj-cover w-full h-full rounded-lg" />
-                                    <button onClick={() => { setPromptImageId(undefined); setPromptImageSrc(null); }} className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full text-xs w-6 h-6 shadow-lg hover:scale-110 transition-transform">
-                                        <FontAwesomeIcon icon={faTimes} />
+                                    <button onClick={() => { setPromptImageId(undefined); setPromptImageSrc(null); }} className="absolute top-1.5 right-1.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
+                                        <FontAwesomeIcon icon={faTimes} className="text-[9px]" />
                                     </button>
                                 </>
                             ) : (
-                                <div className="flex flex-col items-center justify-center w-full h-full gap-3">
+                                <div className="flex flex-col items-center justify-center w-full h-full gap-2">
                                     <label className="cursor-pointer flex flex-col items-center justify-center group-hover:text-primary-400 transition-colors">
-                                        <FontAwesomeIcon icon={faImage} className="text-2xl mb-2 text-dark-600 group-hover:text-primary-500 transition-colors" />
-                                        <span className="text-xs text-dark-400 font-medium">{t('card.addImage')}</span>
+                                        <FontAwesomeIcon icon={faImage} className="text-xl mb-1 text-dark-600 group-hover:text-primary-500 transition-colors" />
+                                        <span className="text-[10px] text-dark-400 font-medium">{t('card.addImage')}</span>
                                         <input type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e, 'image', 'prompt')} />
                                     </label>
-
-                                    <div className="flex items-center gap-2 w-full px-4">
-                                        <div className="h-px bg-dark-800 flex-1"></div>
-                                        <span className="text-[10px] text-dark-600 font-bold uppercase">{t('card.or')}</span>
-                                        <div className="h-px bg-dark-800 flex-1"></div>
+                                    <div className="flex items-center gap-1 w-full px-2">
+                                        <div className="h-px bg-dark-800 flex-1" />
+                                        <span className="text-[9px] text-dark-600 font-bold uppercase">{t('card.or')}</span>
+                                        <div className="h-px bg-dark-800 flex-1" />
                                     </div>
-
                                     <button
                                         onClick={() => handlePasteClick('prompt')}
-                                        className="text-xs flex items-center gap-2 bg-dark-800 hover:bg-dark-700 text-dark-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors border border-dark-700"
+                                        className="text-[10px] flex items-center gap-1 bg-dark-800 hover:bg-dark-700 text-dark-300 hover:text-white px-2 py-1.5 rounded-lg transition-colors border border-dark-700"
                                     >
-                                        <FontAwesomeIcon icon={faPaste} />
-                                        {t('card.paste')}
+                                        <FontAwesomeIcon icon={faPaste} /> {t('card.paste')}
                                     </button>
                                 </div>
                             )}
@@ -218,37 +226,34 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
 
                         {/* Hint Image */}
                         <div
-                            className="bg-dark-950 border border-dashed border-dark-700 rounded-xl p-4 flex flex-col items-center justify-center text-center relative aspect-square group hover:border-primary-500/50 transition-colors focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500/50"
+                            className="bg-dark-950 border border-dashed border-dark-700 rounded-xl p-3 flex flex-col items-center justify-center text-center relative aspect-square group hover:border-primary-500/50 transition-colors focus:outline-none focus:border-primary-500"
                             tabIndex={0}
                             onPaste={(e) => handlePaste(e, 'hint')}
                         >
                             {promptHintImageSrc ? (
                                 <>
                                     <img src={promptHintImageSrc} alt="Hint" className="obj-cover w-full h-full rounded-lg opacity-80" />
-                                    <button onClick={() => { setPromptHintImageId(undefined); setPromptHintImageSrc(null); }} className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full text-xs w-6 h-6 shadow-lg hover:scale-110 transition-transform">
-                                        <FontAwesomeIcon icon={faTimes} />
+                                    <button onClick={() => { setPromptHintImageId(undefined); setPromptHintImageSrc(null); }} className="absolute top-1.5 right-1.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
+                                        <FontAwesomeIcon icon={faTimes} className="text-[9px]" />
                                     </button>
                                 </>
                             ) : (
-                                <div className="flex flex-col items-center justify-center w-full h-full gap-3">
+                                <div className="flex flex-col items-center justify-center w-full h-full gap-2">
                                     <label className="cursor-pointer flex flex-col items-center justify-center group-hover:text-primary-400 transition-colors">
-                                        <FontAwesomeIcon icon={faImage} className="text-2xl mb-2 text-dark-600 group-hover:text-primary-500 transition-colors" />
-                                        <span className="text-xs text-dark-400 font-medium">{t('card.addHintImage')}</span>
+                                        <FontAwesomeIcon icon={faImage} className="text-xl mb-1 text-dark-600 group-hover:text-primary-500 transition-colors" />
+                                        <span className="text-[10px] text-dark-400 font-medium">{t('card.addHintImage')}</span>
                                         <input type="file" accept="image/*" className="hidden" onChange={e => handleUpload(e, 'image', 'hint')} />
                                     </label>
-
-                                    <div className="flex items-center gap-2 w-full px-4">
-                                        <div className="h-px bg-dark-800 flex-1"></div>
-                                        <span className="text-[10px] text-dark-600 font-bold uppercase">{t('card.or')}</span>
-                                        <div className="h-px bg-dark-800 flex-1"></div>
+                                    <div className="flex items-center gap-1 w-full px-2">
+                                        <div className="h-px bg-dark-800 flex-1" />
+                                        <span className="text-[9px] text-dark-600 font-bold uppercase">{t('card.or')}</span>
+                                        <div className="h-px bg-dark-800 flex-1" />
                                     </div>
-
                                     <button
                                         onClick={() => handlePasteClick('hint')}
-                                        className="text-xs flex items-center gap-2 bg-dark-800 hover:bg-dark-700 text-dark-300 hover:text-white px-3 py-1.5 rounded-lg transition-colors border border-dark-700"
+                                        className="text-[10px] flex items-center gap-1 bg-dark-800 hover:bg-dark-700 text-dark-300 hover:text-white px-2 py-1.5 rounded-lg transition-colors border border-dark-700"
                                     >
-                                        <FontAwesomeIcon icon={faPaste} />
-                                        {t('card.paste')}
+                                        <FontAwesomeIcon icon={faPaste} /> {t('card.paste')}
                                     </button>
                                 </div>
                             )}
@@ -260,12 +265,12 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
                         {audioSrc ? (
                             <div className="flex items-center gap-2 w-full">
                                 <audio src={audioSrc} controls className="h-8 w-full opacity-80 hover:opacity-100 transition-opacity" />
-                                <button onClick={() => { setAudioOverrideId(undefined); setAudioSrc(null); }} className="text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors">
+                                <button onClick={() => { setAudioOverrideId(undefined); setAudioSrc(null); }} className="text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors flex-shrink-0">
                                     <FontAwesomeIcon icon={faTimes} />
                                 </button>
                             </div>
                         ) : (
-                            <label className="cursor-pointer flex items-center justify-center w-full gap-2 py-2">
+                            <label className="cursor-pointer flex items-center justify-center w-full gap-2 py-1">
                                 <FontAwesomeIcon icon={faMusic} className="text-dark-600 group-hover:text-primary-500 transition-colors" />
                                 <span className="text-xs text-dark-400 font-medium">{t('card.addAudio')}</span>
                                 <input type="file" accept="audio/*" className="hidden" onChange={e => handleUpload(e, 'audio', 'audio')} />
@@ -276,8 +281,11 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
                     {uploading && <div className="text-center text-xs text-primary-400 font-bold animate-pulse"><FontAwesomeIcon icon={faSpinner} spin className="mr-2" /> {t('card.uploading')}</div>}
                 </div>
 
-                <div className="flex gap-4 pt-4 border-t border-dark-800">
-                    <button onClick={onCancel} className="flex-1 py-3 bg-dark-800 hover:bg-dark-700 text-white rounded-xl font-bold transition-colors">{t('card.cancel')}</button>
+                {/* Sticky action buttons — always visible above the mobile nav bar */}
+                <div className="flex gap-3 p-4 border-t border-dark-800 flex-shrink-0 bg-dark-900 rounded-b-2xl" style={{ paddingBottom: 'max(1rem, calc(env(safe-area-inset-bottom) + 5rem))' }}>
+                    <button onClick={onCancel} className="flex-1 py-3 bg-dark-800 hover:bg-dark-700 text-white rounded-xl font-bold transition-colors">
+                        {t('card.cancel')}
+                    </button>
                     <button onClick={handleSave} disabled={!targetSentence} className="flex-1 py-3 bg-primary-600 hover:bg-primary-500 text-white rounded-xl font-bold disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary-900/40 transition-all active:scale-95 flex items-center justify-center gap-2">
                         <FontAwesomeIcon icon={faSave} />
                         {t('card.save')}
@@ -287,3 +295,4 @@ export const CardForm = ({ initialCard, quizId, onSave, onCancel }: CardFormProp
         </div>
     );
 };
+

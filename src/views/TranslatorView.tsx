@@ -188,47 +188,47 @@ export const TranslatorView = () => {
 
     return (
         <div className="animate-in fade-in zoom-in duration-500">
-            <div className="mb-8 flex items-center justify-between">
-                <div>
-                    <h2 className="text-3xl font-bold text-white flex items-center gap-3">
-                        <FontAwesomeIcon icon={faLanguage} className="text-primary-400" />
+            <div className="mb-4 md:mb-8 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <h2 className="text-2xl md:text-3xl font-bold text-white flex items-center gap-2 md:gap-3">
+                        <FontAwesomeIcon icon={faLanguage} className="text-primary-400 shrink-0" />
                         {t('nav.translator')}
                     </h2>
-                    <p className="text-slate-400 mt-2">{t('translator.desc')}</p>
+                    <p className="text-slate-400 mt-1 text-sm md:text-base leading-snug">{t('translator.desc')}</p>
                 </div>
                 <button
                     onClick={clearAll}
-                    className="px-4 py-2 bg-dark-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-xl transition-all border border-dark-700 hover:border-red-500/30 flex items-center gap-2"
+                    className="shrink-0 px-3 md:px-4 py-2 bg-dark-800 hover:bg-red-500/20 text-slate-400 hover:text-red-400 rounded-xl transition-all border border-dark-700 hover:border-red-500/30 flex items-center gap-2"
                 >
                     <FontAwesomeIcon icon={faEraser} />
-                    {t('action.clear')}
+                    <span className="hidden md:inline">{t('action.clear')}</span>
                 </button>
             </div>
 
             {/* Source Input */}
-            <div className="mb-8">
-                <div className="bg-dark-900 border border-dark-700 rounded-3xl p-6 shadow-xl relative group focus-within:border-primary-500/50 transition-colors">
-                    <div className="absolute top-4 left-6 text-xs font-bold text-primary-400 uppercase tracking-wider bg-dark-950/50 px-2 py-1 rounded">
+            <div className="mb-4 md:mb-8">
+                <div className="bg-dark-900 border border-dark-700 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-xl relative group focus-within:border-primary-500/50 transition-colors">
+                    <div className="absolute top-3 left-4 md:top-4 md:left-6 text-xs font-bold text-primary-400 uppercase tracking-wider bg-dark-950/50 px-2 py-1 rounded">
                         French (Français)
                     </div>
                     <textarea
                         value={sourceText}
                         onChange={(e) => setSourceText(e.target.value)}
                         placeholder="Entrez le texte en français ici..."
-                        className="w-full bg-transparent text-white text-xl placeholder-slate-600 focus:outline-none min-h-[150px] resize-none mt-6 custom-scrollbar"
+                        className="w-full bg-transparent text-white text-base md:text-xl placeholder-slate-600 focus:outline-none min-h-[110px] md:min-h-[150px] resize-none mt-7 custom-scrollbar"
                     />
-                    <div className="absolute top-4 right-6 text-xs font-bold transition-colors">
+                    <div className="absolute top-3 right-4 md:top-4 md:right-6 text-xs font-bold transition-colors">
                         <span className={clsx(sourceText.length > 1000 ? "text-red-500" : "text-slate-500")}>
                             {sourceText.length} / 1000
                         </span>
                     </div>
-                    <div className="absolute bottom-4 right-4 flex gap-2">
+                    <div className="absolute bottom-3 right-3 md:bottom-4 md:right-4 flex gap-2">
                         {/* Microphone Button */}
                         {isMicSupported && (
                             <button
                                 onClick={toggleMic}
                                 className={clsx(
-                                    "w-10 h-10 rounded-xl flex items-center justify-center transition-all border",
+                                    "w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all border",
                                     isListening
                                         ? "bg-red-500 hover:bg-red-600 text-white border-red-400 animate-pulse shadow-[0_0_15px_rgba(239,68,68,0.5)]"
                                         : "bg-dark-800 hover:bg-white/10 text-slate-400 hover:text-white border-dark-700"
@@ -243,7 +243,7 @@ export const TranslatorView = () => {
                         <button
                             onClick={() => frSpeech.speaking ? frSpeech.cancel() : frSpeech.speak(sourceText)}
                             disabled={!sourceText.trim()}
-                            className="w-10 h-10 rounded-xl bg-dark-800 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-all border border-dark-700"
+                            className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-dark-800 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-all border border-dark-700 disabled:opacity-40"
                             title={frSpeech.speaking ? "Stop" : "Listen (French)"}
                         >
                             <FontAwesomeIcon icon={frSpeech.speaking ? faVolumeMute : faVolumeUp} className={clsx(frSpeech.speaking && "animate-pulse text-indigo-400")} />
@@ -254,17 +254,17 @@ export const TranslatorView = () => {
 
             {/* Error Message */}
             {errorMsg && (
-                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2">
+                <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-400 animate-in fade-in slide-in-from-top-2">
                     <FontAwesomeIcon icon={faExclamationTriangle} />
                     <span className="font-bold text-sm">{errorMsg}</span>
                 </div>
             )}
 
             {/* Output Boxes */}
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-3 md:gap-6">
                 {/* English Output */}
-                <div className="bg-dark-900 border border-dark-700/50 rounded-3xl p-6 shadow-lg relative group">
-                    <div className="flex justify-between items-center mb-4">
+                <div className="bg-dark-900 border border-dark-700/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-lg relative group">
+                    <div className="flex justify-between items-center mb-3 md:mb-4">
                         <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider bg-indigo-500/10 px-2 py-1 rounded">
                             English
                         </span>
@@ -272,42 +272,44 @@ export const TranslatorView = () => {
                             <button
                                 onClick={() => enSpeech.speaking ? enSpeech.cancel() : enSpeech.speak(englishText)}
                                 disabled={!englishText}
-                                className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"
+                                className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg disabled:opacity-40"
                                 title={enSpeech.speaking ? "Stop" : "Listen"}
                             >
                                 <FontAwesomeIcon icon={enSpeech.speaking ? faVolumeMute : faVolumeUp} className={clsx(enSpeech.speaking && "animate-pulse text-indigo-400")} />
                             </button>
                             <button
                                 onClick={() => copyToClipboard(englishText)}
-                                className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"
+                                disabled={!englishText}
+                                className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg disabled:opacity-40"
                                 title="Copy"
                             >
                                 <FontAwesomeIcon icon={faCopy} />
                             </button>
                         </div>
                     </div>
-                    <div className={clsx("min-h-[100px] text-lg", englishText ? "text-white" : "text-slate-600 italic")}>
+                    <div className={clsx("min-h-[80px] md:min-h-[100px] text-base md:text-lg", englishText ? "text-white" : "text-slate-600 italic")}>
                         {renderOutput(englishText, "English translation will appear here...")}
                     </div>
                 </div>
 
                 {/* Arabic Output */}
-                <div className="bg-dark-900 border border-dark-700/50 rounded-3xl p-6 shadow-lg relative group" dir="rtl">
-                    <div className="flex justify-between items-center mb-4" dir="ltr">
+                <div className="bg-dark-900 border border-dark-700/50 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-lg relative group" dir="rtl">
+                    <div className="flex justify-between items-center mb-3 md:mb-4" dir="ltr">
                         <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-2 py-1 rounded">
                             Arabic (العربية)
                         </span>
                         <div className="flex gap-1">
                             <button
                                 onClick={() => copyToClipboard(arabicText)}
-                                className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg"
+                                disabled={!arabicText}
+                                className="text-slate-500 hover:text-white transition-colors p-2 hover:bg-white/5 rounded-lg disabled:opacity-40"
                                 title="Copy"
                             >
                                 <FontAwesomeIcon icon={faCopy} />
                             </button>
                         </div>
                     </div>
-                    <div className={clsx("min-h-[100px] text-lg font-arabic", arabicText ? "text-white" : "text-slate-600 italic")}>
+                    <div className={clsx("min-h-[80px] md:min-h-[100px] text-base md:text-lg font-arabic", arabicText ? "text-white" : "text-slate-600 italic")}>
                         {renderOutput(arabicText, "ستظهر الترجمة العربية هنا...")}
                     </div>
                 </div>

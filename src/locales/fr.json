@@ -59,6 +59,7 @@
     "runner.report.accuracy": "Précision",
     "runner.report.mistakes": "À revoir",
     "runner.report.perfect": "Parfait !",
+    "runner.report.perfectSub": "Quelle performance !",
     "runner.report.review": "À revoir :",
     "runner.toast.excellent": "Excellent travail !",
     "runner.locked": "Verrouillé",

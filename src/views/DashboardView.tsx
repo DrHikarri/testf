@@ -238,24 +238,25 @@ export const DashboardView = () => {
     const showUserFooter = userRankIndex >= 5;
 
     return (
-        <div className="space-y-8 animate-in fade-in duration-500 pb-12">
+        <div className="space-y-4 md:space-y-8 animate-in fade-in duration-500 pb-12">
             {/* Header with Profile */}
             <div className="flex justify-between items-center">
                 <h1 className="text-2xl font-bold text-white hidden md:block">{t('app.title')}</h1>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 ml-auto">
                     <div className="relative">
                         <button
                             onClick={() => setIsProfileOpen(!isProfileOpen)}
-                            className="flex items-center gap-3 bg-dark-800 hover:bg-dark-700 px-4 py-2 rounded-full border border-dark-700 transition-colors"
+                            className="flex items-center gap-2 bg-dark-800 hover:bg-dark-700 px-2 md:px-4 py-2 rounded-full border border-dark-700 transition-colors"
                         >
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-bold text-sm">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                                 {currentUser.charAt(0).toUpperCase()}
                             </div>
-                            <span className="text-white font-medium">{currentUser}</span>
+                            <span className="text-white font-medium hidden md:inline">{currentUser}</span>
                         </button>
 
+                        {/* Desktop dropdown */}
                         {isProfileOpen && (
-                            <div className="absolute right-0 top-full mt-2 w-64 bg-dark-900 border border-dark-700 rounded-xl shadow-2xl z-50 p-4 animate-in zoom-in duration-200">
+                            <div className="hidden md:block absolute right-0 top-full mt-2 w-72 bg-dark-900 border border-dark-700 rounded-2xl shadow-2xl z-50 p-4 animate-in zoom-in-95 duration-200">
                                 <h3 className="text-dark-200 text-xs uppercase font-bold mb-3">{t('profile.account')}</h3>
                                 <div className="text-white text-sm mb-4">
                                     {t('profile.loggedInAs')} <span className="font-bold text-primary-400">{currentUser}</span>
@@ -270,7 +271,7 @@ export const DashboardView = () => {
                                             </span>
                                             <button
                                                 onClick={() => setShowPlainPassword(!showPlainPassword)}
-                                                className="text-slate-400 hover:text-white transition-colors"
+                                                className="text-slate-400 hover:text-white transition-colors p-1"
                                             >
                                                 <FontAwesomeIcon icon={showPlainPassword ? faEyeSlash : faEye} className="text-xs" />
                                             </button>
@@ -317,6 +318,93 @@ export const DashboardView = () => {
                         )}
                     </div>
 
+                    {/* Mobile bottom-sheet profile panel */}
+                    {isProfileOpen && (
+                        <div className="md:hidden fixed inset-0 z-[200] flex flex-col justify-end animate-in fade-in duration-200">
+                            {/* Backdrop */}
+                            <div
+                                className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                                onClick={() => setIsProfileOpen(false)}
+                            />
+                            {/* Sheet */}
+                            <div className="relative bg-dark-900 border-t border-dark-700 rounded-t-3xl p-6 pb-10 space-y-3 animate-in slide-in-from-bottom-8 duration-300 shadow-2xl">
+                                {/* Handle bar */}
+                                <div className="w-10 h-1 bg-dark-600 rounded-full mx-auto mb-4" />
+
+                                {/* User info */}
+                                <div className="flex items-center gap-4 mb-4 p-3 bg-white/5 rounded-2xl border border-white/5">
+                                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center text-white font-black text-xl flex-shrink-0">
+                                        {currentUser.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <div className="font-bold text-white text-base truncate">{currentUser}</div>
+                                        <div className="text-xs text-slate-400">{t('profile.loggedInAs').replace(':', '')}</div>
+                                    </div>
+                                </div>
+
+                                {currentUser !== 'Guest' && (
+                                    <div className="bg-white/5 rounded-2xl p-4 border border-white/5">
+                                        <div className="text-[10px] uppercase text-slate-500 font-bold mb-2">{t('profile.password')}</div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="font-mono text-base tracking-widest text-white/90">
+                                                {showPlainPassword ? (userProfile?.plainPassword || t('profile.notSynced')) : "••••••••"}
+                                            </span>
+                                            <button
+                                                onClick={() => setShowPlainPassword(!showPlainPassword)}
+                                                className="text-slate-400 hover:text-white transition-colors w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10"
+                                            >
+                                                <FontAwesomeIcon icon={showPlainPassword ? faEyeSlash : faEye} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {currentUser !== 'Guest' && (
+                                    <>
+                                        <button
+                                            onClick={() => {
+                                                setIsProfileOpen(false);
+                                                setNewPassword('');
+                                                setIsChangePasswordOpen(true);
+                                            }}
+                                            className="w-full bg-dark-800 active:bg-dark-700 text-white text-sm font-bold py-4 rounded-2xl transition-colors flex items-center justify-center gap-3 border border-white/5"
+                                        >
+                                            <FontAwesomeIcon icon={faLock} />
+                                            {t('profile.changePassword')}
+                                        </button>
+                                        <button
+                                            onClick={() => {
+                                                setIsProfileOpen(false);
+                                                setIsDeleteConfirmOpen(true);
+                                            }}
+                                            className="w-full bg-red-500/10 active:bg-red-500/20 border border-red-500/20 text-red-400 text-sm font-bold py-4 rounded-2xl transition-colors flex items-center justify-center gap-3"
+                                        >
+                                            <FontAwesomeIcon icon={faTrash} />
+                                            {t('profile.deleteAccount')}
+                                        </button>
+                                    </>
+                                )}
+                                <button
+                                    onClick={async () => {
+                                        await db.signOut();
+                                        window.location.reload();
+                                    }}
+                                    className="w-full bg-dark-800 active:bg-dark-700 text-white text-sm font-bold py-4 rounded-2xl transition-colors flex items-center justify-center gap-3 border border-white/5"
+                                >
+                                    <FontAwesomeIcon icon={faSignOutAlt} />
+                                    {t('profile.logout')}
+                                </button>
+
+                                <button
+                                    onClick={() => setIsProfileOpen(false)}
+                                    className="w-full py-4 rounded-2xl font-bold text-slate-500 text-sm active:bg-white/5 transition-colors"
+                                >
+                                    {t('action.cancel')}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     <button
                         onClick={async () => {
                             await db.signOut();
@@ -331,21 +419,21 @@ export const DashboardView = () => {
             </div>
 
             {/* Welcome Section */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 to-purple-900 rounded-3xl p-8 shadow-2xl border border-white/5">
-                <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                    <div>
-                        <h1 className="text-3xl md:text-5xl font-bold text-white mb-4 leading-tight">
-                            {t('dashboard.welcome')}, <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">{currentUser}</span>!
+            <div className="relative overflow-hidden bg-gradient-to-br from-indigo-900 to-purple-900 rounded-2xl md:rounded-3xl p-5 md:p-8 shadow-2xl border border-white/5">
+                <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-6">
+                    <div className="flex-1 min-w-0">
+                        <h1 className="text-2xl md:text-5xl font-bold text-white mb-2 md:mb-4 leading-tight">
+                            {t('dashboard.welcome')}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">{currentUser}</span>!
                         </h1>
-                        <p className="text-indigo-100 text-lg mb-6 max-w-lg">
-                            {t('dashboard.streakMsg')} <span className="font-bold text-white bg-white/20 px-2 py-0.5 rounded">{formatNumber(stats?.currentStreakDays || 0)} {t('dashboard.streakDays')}</span>.
+                        <p className="text-indigo-200 text-sm md:text-lg mb-4 md:mb-6 max-w-lg">
+                            {t('dashboard.streakMsg')} <span className="font-bold text-white bg-white/20 px-1.5 py-0.5 rounded text-sm">{formatNumber(stats?.currentStreakDays || 0)} {t('dashboard.streakDays')}</span>.
                             {t('dashboard.momentum')}
                         </p>
 
                         {resumeQuiz ? (
                             <button
                                 onClick={handleResume}
-                                className="bg-white text-indigo-900 px-8 py-3 rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] hover:scale-105 transition-all flex items-center gap-3 animate-pulse"
+                                className="bg-white text-indigo-900 px-5 md:px-8 py-2.5 md:py-3 rounded-xl font-bold text-sm md:text-lg shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.5)] hover:scale-105 transition-all flex items-center gap-2 md:gap-3 animate-pulse"
                             >
                                 <FontAwesomeIcon icon={faPlay} />
                                 {t('dashboard.continue')}
@@ -353,7 +441,7 @@ export const DashboardView = () => {
                         ) : (
                             <button
                                 onClick={() => navigate('library')}
-                                className="bg-white text-indigo-900 px-8 py-3 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-3"
+                                className="bg-white text-indigo-900 px-5 md:px-8 py-2.5 md:py-3 rounded-xl font-bold text-sm md:text-lg shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2 md:gap-3"
                             >
                                 <FontAwesomeIcon icon={faPlay} />
                                 {t('dashboard.startNew')}
@@ -362,83 +450,84 @@ export const DashboardView = () => {
                     </div>
                 </div>
 
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-500/20 blur-[120px] rounded-full mix-blend-screen pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-indigo-500/20 blur-[100px] rounded-full mix-blend-screen pointer-events-none" />
+                <div className="absolute top-0 right-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-purple-500/20 blur-[80px] md:blur-[120px] rounded-full mix-blend-screen pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-[200px] md:w-[400px] h-[200px] md:h-[400px] bg-indigo-500/20 blur-[60px] md:blur-[100px] rounded-full mix-blend-screen pointer-events-none" />
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-                <div className="glass-card p-6 flex flex-col items-center justify-center text-center group hover:bg-amber-500/10 hover:border-amber-500/20">
-                    <div className="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-amber-500/10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
+                <div className="glass-card p-3 md:p-6 flex flex-col items-center justify-center text-center group hover:bg-amber-500/10 hover:border-amber-500/20">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg md:text-2xl mb-2 md:mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-amber-500/10">
                         <FontAwesomeIcon icon={faFire} />
                     </div>
-                    <div className="text-2xl font-bold text-white mb-1 group-hover:text-amber-400 transition-colors">{stats?.currentStreakDays || 0}</div>
-                    <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.dayStreak')}</div>
+                    <div className="text-xl md:text-2xl font-bold text-white mb-0.5 md:mb-1 group-hover:text-amber-400 transition-colors">{stats?.currentStreakDays || 0}</div>
+                    <div className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.dayStreak')}</div>
                 </div>
-                <div className="glass-card p-6 flex flex-col items-center justify-center text-center group hover:bg-yellow-500/10 hover:border-yellow-500/20">
-                    <div className="w-12 h-12 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-yellow-500/10">
+                <div className="glass-card p-3 md:p-6 flex flex-col items-center justify-center text-center group hover:bg-yellow-500/10 hover:border-yellow-500/20">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-lg md:text-2xl mb-2 md:mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-yellow-500/10">
                         <FontAwesomeIcon icon={faTrophy} />
                     </div>
-                    <div className="text-2xl font-bold text-white mb-1 group-hover:text-yellow-400 transition-colors">{formatNumber(stats?.totalXP || 0)}</div>
-                    <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.totalXP')}</div>
+                    <div className="text-xl md:text-2xl font-bold text-white mb-0.5 md:mb-1 group-hover:text-yellow-400 transition-colors">{formatNumber(stats?.totalXP || 0)}</div>
+                    <div className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.totalXP')}</div>
                 </div>
-                <div className="glass-card p-6 flex flex-col items-center justify-center text-center group hover:bg-blue-500/10 hover:border-blue-500/20">
-                    <div className="w-12 h-12 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
+                <div className="glass-card p-3 md:p-6 flex flex-col items-center justify-center text-center group hover:bg-blue-500/10 hover:border-blue-500/20">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg md:text-2xl mb-2 md:mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-blue-500/10">
                         <FontAwesomeIcon icon={faBullseye} />
                     </div>
-                    {/* Accuracy Calc might be complex, using placeholder or derived */}
-                    <div className="text-2xl font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">{globalAccuracy}%</div>
-                    <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.accuracy')}</div>
+                    <div className="text-xl md:text-2xl font-bold text-white mb-0.5 md:mb-1 group-hover:text-blue-400 transition-colors">{globalAccuracy}%</div>
+                    <div className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.accuracy')}</div>
                 </div>
-                <div className="glass-card p-6 flex flex-col items-center justify-center text-center group hover:bg-purple-500/10 hover:border-purple-500/20">
-                    <div className="w-12 h-12 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-2xl mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-purple-500/10">
+                <div className="glass-card p-3 md:p-6 flex flex-col items-center justify-center text-center group hover:bg-purple-500/10 hover:border-purple-500/20">
+                    <div className="w-9 h-9 md:w-12 md:h-12 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center text-lg md:text-2xl mb-2 md:mb-3 group-hover:scale-110 transition-transform shadow-lg shadow-purple-500/10">
                         <FontAwesomeIcon icon={faBolt} />
                     </div>
-                    <div className="text-2xl font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">{stats?.level || 1}</div>
-                    <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.level')}</div>
+                    <div className="text-xl md:text-2xl font-bold text-white mb-0.5 md:mb-1 group-hover:text-purple-400 transition-colors">{stats?.level || 1}</div>
+                    <div className="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-widest">{t('dashboard.level')}</div>
                 </div>
             </div>
 
             {/* Dashboard Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
                 {/* Main: Activity & Groups */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className="lg:col-span-2 space-y-4 md:space-y-6">
                     {/* Activity Chart */}
-                    <div className="glass-card p-6 md:p-8">
-                        <div className="flex items-center justify-between mb-8">
-                            <h2 className="text-xl font-bold text-white flex items-center gap-3">
-                                <span className="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><FontAwesomeIcon icon={faChartLine} /></span>
+                    <div className="glass-card p-4 md:p-8">
+                        <div className="flex items-center justify-between mb-4 md:mb-8">
+                            <h2 className="text-base md:text-xl font-bold text-white flex items-center gap-2 md:gap-3">
+                                <span className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center text-sm"><FontAwesomeIcon icon={faChartLine} /></span>
                                 {t('dashboard.activityHistory')}
                             </h2>
-                            <div className="text-xs font-bold text-slate-500 bg-slate-800/50 px-3 py-1 rounded-full">{t('dashboard.lastDays', { count: 14 })}</div>
+                            <div className="text-[10px] md:text-xs font-bold text-slate-500 bg-slate-800/50 px-2 md:px-3 py-1 rounded-full">{t('dashboard.lastDays', { count: 14 })}</div>
                         </div>
-                        <div className="h-64 w-full">
+                        <div className="h-44 md:h-64 w-full">
                             <ActivityChart data={activityData} />
                         </div>
                     </div>
 
                     {/* My Groups */}
-                    <div className="glass-card p-6 md:p-8">
-                        <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-xl font-bold text-white flex items-center gap-3">
-                                <span className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center"><FontAwesomeIcon icon={faLayerGroup} /></span>
+                    <div className="glass-card p-4 md:p-8">
+                        <div className="flex items-center justify-between mb-4 md:mb-6">
+                            <h2 className="text-base md:text-xl font-bold text-white flex items-center gap-2 md:gap-3">
+                                <span className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm"><FontAwesomeIcon icon={faLayerGroup} /></span>
                                 {t('dashboard.myGroups')}
                             </h2>
                         </div>
 
                         {myGroups.length > 0 ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {myGroups.map(group => (
-                                    <div key={group.id} className="bg-slate-800/40 border border-white/5 rounded-2xl p-4 hover:bg-slate-800/60 transition-colors cursor-pointer group">
-                                        <div className="flex justify-between items-start mb-3">
-                                            <h3 className="font-bold text-white group-hover:text-primary-400 transition-colors">{group.name}</h3>
-                                            <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded">{group.progress}%</span>
+                            <div className="max-h-80 overflow-y-auto custom-scrollbar pr-2 -mr-2">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {myGroups.map(group => (
+                                        <div key={group.id} className="bg-slate-800/40 border border-white/5 rounded-2xl p-4 hover:bg-slate-800/60 transition-colors cursor-pointer group">
+                                            <div className="flex justify-between items-start mb-3">
+                                                <h3 className="font-bold text-white group-hover:text-primary-400 transition-colors text-sm break-words">{group.name}</h3>
+                                                <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded shrink-0 ml-2">{group.progress}%</span>
+                                            </div>
+                                            <div className="w-full bg-slate-700/50 h-2 rounded-full overflow-hidden">
+                                                <div className="bg-gradient-to-r from-emerald-400 to-teal-400 h-full rounded-full" style={{ width: `${group.progress}%` }}></div>
+                                            </div>
                                         </div>
-                                        <div className="w-full bg-slate-700/50 h-2 rounded-full overflow-hidden">
-                                            <div className="bg-gradient-to-r from-emerald-400 to-teal-400 h-full rounded-full" style={{ width: `${group.progress}%` }}></div>
-                                        </div>
-                                    </div>
-                                ))}
+                                    ))}
+                                </div>
                             </div>
                         ) : (
                             <div className="text-center py-12 bg-slate-800/20 rounded-2xl border border-dashed border-slate-700">
@@ -450,11 +539,11 @@ export const DashboardView = () => {
                 </div>
 
                 {/* Sidebar: Leaderboard */}
-                <div className="space-y-6">
-                    <div className="glass-card p-6 md:p-8 h-full">
-                        <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-xl font-bold text-white flex items-center gap-3">
-                                <span className="w-8 h-8 rounded-lg bg-yellow-500/20 text-yellow-400 flex items-center justify-center"><FontAwesomeIcon icon={faTrophy} /></span>
+                <div className="space-y-4 md:space-y-6">
+                    <div className="glass-card p-4 md:p-8 h-full">
+                        <div className="flex items-center justify-between mb-4 md:mb-6">
+                            <h2 className="text-base md:text-xl font-bold text-white flex items-center gap-2 md:gap-3">
+                                <span className="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-yellow-500/20 text-yellow-400 flex items-center justify-center text-sm"><FontAwesomeIcon icon={faTrophy} /></span>
                                 {t('dashboard.topLearners')}
                             </h2>
                         </div>

@@ -6,7 +6,7 @@ import { db } from '../lib/db';
 import type { Quiz, Card, PlayOrder, Group } from '../lib/types';
 import { CardForm } from '../components/CardForm';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faSave, faPlus, faGripVertical, faTrash, faEdit, faRandom, faSortNumericDown, faSpinner, faChevronDown, faLock } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faSave, faPlus, faGripVertical, faTrash, faEdit, faRandom, faSortNumericDown, faSpinner, faChevronDown, faLock, faDumbbell, faBookOpen, faLayerGroup } from '@fortawesome/free-solid-svg-icons';
 import {
     DndContext,
     closestCenter,
@@ -80,12 +80,16 @@ export const QuizEditorView = () => {
     const [group, setGroup] = useState('');
     const [showGroupDropdown, setShowGroupDropdown] = useState(false);
     const [status, setStatus] = useState<'draft' | 'published'>('draft');
+    const [visibleIn, setVisibleIn] = useState<'practice' | 'study' | 'both'>('both');
     const [cards, setCards] = useState<Card[]>([]);
     const [availableGroups, setAvailableGroups] = useState<Group[]>([]);
 
     const [editingCard, setEditingCard] = useState<Card | null>(null);
     const [isCardModalOpen, setIsCardModalOpen] = useState(false);
     const [autoStopTimeout, setAutoStopTimeout] = useState(2.5);
+
+    // Delete card confirmation modal
+    const [deleteCardId, setDeleteCardId] = useState<string | null>(null);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -115,6 +119,7 @@ export const QuizEditorView = () => {
             setPassword(q.password || '');
             setGroup(q.group || '');
             setStatus(q.status);
+            setVisibleIn(q.visibleIn || 'both');
             setAutoStopTimeout((q.autoStopTimeout || 2500) / 1000);
             setCards(q.cards || []);
         }
@@ -147,7 +152,8 @@ export const QuizEditorView = () => {
                 passingGoalPercent: 80,
                 password: password.trim() || undefined,
                 group: group.trim() || undefined,
-                autoStopTimeout: Math.max(500, autoStopTimeout * 1000), // Enforce min 0.5s, convert to ms
+                autoStopTimeout: Math.max(500, autoStopTimeout * 1000),
+                visibleIn,
                 createdAt: quizId ? (await db.getQuiz(quizId))?.createdAt || now : now,
                 updatedAt: now,
                 deletedAt: undefined
@@ -182,8 +188,13 @@ export const QuizEditorView = () => {
     };
 
     const handleDeleteCard = (id: string) => {
-        if (confirm(t('editor.deleteCardConfirm'))) {
-            setCards(cards.filter(c => c.id !== id));
+        setDeleteCardId(id);
+    };
+
+    const confirmDeleteCard = () => {
+        if (deleteCardId) {
+            setCards(cards.filter(c => c.id !== deleteCardId));
+            setDeleteCardId(null);
         }
     };
 
@@ -193,12 +204,12 @@ export const QuizEditorView = () => {
         <div className="pb-24 animate-in fade-in duration-300">
             {/* Header */}
             <div className="bg-dark-900/80 backdrop-blur-xl p-4 sticky top-0 z-10 border-b border-dark-800 flex justify-between items-center -mx-4 -mt-4 mb-6">
-                <button onClick={() => navigate('adminDashboard')} className="text-dark-400 hover:text-white transition-colors font-medium">
-                    <FontAwesomeIcon icon={faArrowLeft} /> {t('editor.back')}
+                <button onClick={() => navigate('adminDashboard')} className="text-dark-400 hover:text-white transition-colors font-medium flex items-center gap-2">
+                    <FontAwesomeIcon icon={faArrowLeft} /> <span className="hidden sm:inline">{t('editor.back')}</span>
                 </button>
-                <span className="font-bold text-white">{quizId ? t('editor.editQuiz') : t('editor.newQuiz')}</span>
-                <button onClick={handleSaveQuiz} className="bg-primary-600 hover:bg-primary-500 text-white font-bold px-4 py-2 rounded-lg shadow-lg active:scale-95 transition-all">
-                    <FontAwesomeIcon icon={faSave} className="mr-2" /> {t('action.save')}
+                <span className="font-bold text-white text-sm md:text-base">{quizId ? t('editor.editQuiz') : t('editor.newQuiz')}</span>
+                <button onClick={handleSaveQuiz} className="bg-primary-600 hover:bg-primary-500 text-white font-bold px-3 md:px-4 py-2 rounded-lg shadow-lg active:scale-95 transition-all flex items-center gap-2">
+                    <FontAwesomeIcon icon={faSave} /> <span className="hidden sm:inline">{t('action.save')}</span>
                 </button>
             </div>
 
@@ -214,7 +225,8 @@ export const QuizEditorView = () => {
                     />
                 </div>
 
-                <div className="flex gap-4">
+                {/* Target Language + Play Order — stack on mobile */}
+                <div className="flex flex-col md:flex-row gap-4">
                     <div className="flex-1">
                         <label className="block text-xs uppercase text-dark-400 font-bold mb-2 tracking-wider">{t('editor.targetLang')}</label>
                         <select
@@ -233,7 +245,7 @@ export const QuizEditorView = () => {
                         <div className="flex bg-dark-950 rounded-xl p-1 border border-dark-800">
                             <button
                                 onClick={() => setPlayOrder('inOrder')}
-                                className={clsx("flex-1 text-xs py-2 rounded-lg transition-all font-bold flex items-center justify-center gap-2",
+                                className={clsx("flex-1 text-xs py-2.5 rounded-lg transition-all font-bold flex items-center justify-center gap-2",
                                     playOrder === 'inOrder' ? "bg-dark-800 text-white shadow-sm" : "text-dark-500 hover:text-dark-300"
                                 )}
                             >
@@ -241,7 +253,7 @@ export const QuizEditorView = () => {
                             </button>
                             <button
                                 onClick={() => setPlayOrder('random')}
-                                className={clsx("flex-1 text-xs py-2 rounded-lg transition-all font-bold flex items-center justify-center gap-2",
+                                className={clsx("flex-1 text-xs py-2.5 rounded-lg transition-all font-bold flex items-center justify-center gap-2",
                                     playOrder === 'random' ? "bg-dark-800 text-white shadow-sm" : "text-dark-500 hover:text-dark-300"
                                 )}
                             >
@@ -306,7 +318,8 @@ export const QuizEditorView = () => {
                     </div>
                 </div>
 
-                <div className="flex gap-4">
+                {/* Silence Timeout + Password — stack on mobile */}
+                <div className="flex flex-col md:flex-row gap-4">
                     <div className="flex-1">
                         <label className="block text-xs uppercase text-dark-400 font-bold mb-2 tracking-wider">{t('editor.silenceTimeout')}</label>
                         <input
@@ -331,21 +344,54 @@ export const QuizEditorView = () => {
                     </div>
                 </div>
 
-                <div>
-                    <label className="block text-xs uppercase text-dark-400 font-bold mb-2 tracking-wider">{t('editor.status')}</label>
-                    <div className="bg-dark-950 p-1 rounded-xl border border-dark-800 flex w-full md:w-1/3">
-                        <button
-                            onClick={() => setStatus('draft')}
-                            className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all", status === 'draft' ? "bg-dark-800 text-white shadow-sm" : "text-dark-500 hover:text-dark-300")}
-                        >
-                            {t('editor.draft')}
-                        </button>
-                        <button
-                            onClick={() => setStatus('published')}
-                            className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all", status === 'published' ? "bg-green-500/10 text-green-400 shadow-sm border border-green-500/20" : "text-dark-500 hover:text-dark-300")}
-                        >
-                            {t('editor.published')}
-                        </button>
+                {/* Status + Visible In — stack on mobile */}
+                <div className="flex flex-col md:flex-row gap-4">
+                    <div className="flex-1">
+                        <label className="block text-xs uppercase text-dark-400 font-bold mb-2 tracking-wider">{t('editor.status')}</label>
+                        <div className="bg-dark-950 p-1 rounded-xl border border-dark-800 flex">
+                            <button
+                                onClick={() => setStatus('draft')}
+                                className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all", status === 'draft' ? "bg-dark-800 text-white shadow-sm" : "text-dark-500 hover:text-dark-300")}
+                            >
+                                {t('editor.draft')}
+                            </button>
+                            <button
+                                onClick={() => setStatus('published')}
+                                className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all", status === 'published' ? "bg-green-500/10 text-green-400 shadow-sm border border-green-500/20" : "text-dark-500 hover:text-dark-300")}
+                            >
+                                {t('editor.published')}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="flex-1">
+                        <label className="block text-xs uppercase text-dark-400 font-bold mb-2 tracking-wider">Visible In</label>
+                        <div className="bg-dark-950 p-1 rounded-xl border border-dark-800 flex">
+                            <button
+                                onClick={() => setVisibleIn('practice')}
+                                className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5",
+                                    visibleIn === 'practice' ? "bg-blue-500/10 text-blue-400 shadow-sm border border-blue-500/20" : "text-dark-500 hover:text-dark-300"
+                                )}
+                            >
+                                <FontAwesomeIcon icon={faDumbbell} className="text-xs" /> Practice
+                            </button>
+                            <button
+                                onClick={() => setVisibleIn('both')}
+                                className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5",
+                                    visibleIn === 'both' ? "bg-purple-500/10 text-purple-400 shadow-sm border border-purple-500/20" : "text-dark-500 hover:text-dark-300"
+                                )}
+                            >
+                                <FontAwesomeIcon icon={faLayerGroup} className="text-xs" /> Both
+                            </button>
+                            <button
+                                onClick={() => setVisibleIn('study')}
+                                className={clsx("flex-1 py-3 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-1.5",
+                                    visibleIn === 'study' ? "bg-pink-500/10 text-pink-400 shadow-sm border border-pink-500/20" : "text-dark-500 hover:text-dark-300"
+                                )}
+                            >
+                                <FontAwesomeIcon icon={faBookOpen} className="text-xs" /> Study
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -385,16 +431,45 @@ export const QuizEditorView = () => {
                 </SortableContext>
             </DndContext>
 
-            {
-                isCardModalOpen && (
-                    <CardForm
-                        initialCard={editingCard || undefined}
-                        quizId={quizId || 'temp'}
-                        onSave={handleSaveCard}
-                        onCancel={() => setIsCardModalOpen(false)}
-                    />
-                )
-            }
-        </div >
+            {isCardModalOpen && (
+                <CardForm
+                    initialCard={editingCard || undefined}
+                    quizId={quizId || 'temp'}
+                    onSave={handleSaveCard}
+                    onCancel={() => setIsCardModalOpen(false)}
+                />
+            )}
+
+            {/* Delete Card Confirmation Modal */}
+            {deleteCardId && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
+                    <div className="bg-dark-900 border border-dark-700 rounded-2xl p-6 w-full max-w-sm shadow-2xl animate-in zoom-in-95 duration-200">
+                        <div className="flex justify-center mb-4">
+                            <div className="w-14 h-14 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 text-2xl">
+                                <FontAwesomeIcon icon={faTrash} />
+                            </div>
+                        </div>
+                        <h3 className="text-lg font-black text-white text-center mb-1">Delete Card?</h3>
+                        <p className="text-dark-400 text-sm text-center mb-6">
+                            {t('editor.deleteCardConfirm') || 'This card will be permanently removed from the quiz.'}
+                        </p>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setDeleteCardId(null)}
+                                className="flex-1 py-3 rounded-xl font-bold text-dark-400 hover:text-white bg-dark-800/50 hover:bg-dark-700 transition-all"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDeleteCard}
+                                className="flex-1 py-3 rounded-xl font-bold text-white bg-red-500/80 hover:bg-red-500 transition-all shadow-lg shadow-red-500/20 active:scale-95"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
     );
 };

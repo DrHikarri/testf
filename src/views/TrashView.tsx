@@ -72,8 +72,8 @@ export const TrashView = () => {
                 <div className="grid gap-4">
                     {quizzes.map(q => (
                         <div key={q.id} className="bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center opacity-75 hover:opacity-100 transition-all hover:border-primary-500/30 hover:shadow-lg">
-                            <div>
-                                <h3 className="font-bold text-slate-700 dark:text-slate-300 line-through decoration-slate-400">{q.title}</h3>
+                            <div className="min-w-0 pr-4">
+                                <h3 className="font-bold text-slate-700 dark:text-slate-300 line-through decoration-slate-400 truncate">{q.title}</h3>
                                 <p className="text-xs text-slate-400">{t('trash.deletedDate', { date: q.deletedAt ? new Date(q.deletedAt).toLocaleDateString() : '???' })}</p>
                             </div>
                             <div className="flex gap-2">

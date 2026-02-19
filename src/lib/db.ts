@@ -243,6 +243,7 @@ export const db = {
             password: data.password,
             group: data.group || undefined,
             autoStopTimeout: data.auto_stop_timeout,
+            visibleIn: data.visible_in || 'both',
             createdAt: data.created_at,
             updatedAt: data.updated_at,
             deletedAt: data.deleted_at,
@@ -279,6 +280,7 @@ export const db = {
             password: q.password,
             group: q.group,
             autoStopTimeout: q.auto_stop_timeout,
+            visibleIn: q.visible_in || 'both',
             createdAt: q.created_at,
             updatedAt: q.updated_at,
             deletedAt: q.deleted_at,
@@ -320,11 +322,12 @@ export const db = {
             password: quiz.password || null,
             group: quiz.group || null,
             auto_stop_timeout: quiz.autoStopTimeout || null,
+            visible_in: quiz.visibleIn || 'both',
             created_at: quiz.createdAt || Date.now(),
             updated_at: Date.now(),
             deleted_at: quiz.deletedAt || null,
             version: quiz.version || 1,
-            created_by: user?.id || null, // This is the likely culprit
+            created_by: user?.id || null,
         };
         console.log("Quiz Payload:", payload);
 

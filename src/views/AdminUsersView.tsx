@@ -262,9 +262,22 @@ export const AdminUsersView = () => {
 
     return (
         <div className="space-y-6 animate-in fade-in duration-500 h-full flex flex-col relative pb-8">
-            <div className="flex justify-between items-center">
-                <h2 className="text-2xl font-bold text-white">{t('admin.usersTitle')}</h2>
-                <div className="relative w-64">
+            {/* Header — stacks vertically on mobile to avoid overflow */}
+            <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-xl md:text-2xl font-bold text-white">{t('admin.usersTitle')}</h2>
+                    {currentUserProfile?.isAdmin && (
+                        <button
+                            onClick={() => setIsForceDeleteOpen(true)}
+                            className="bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 px-3 py-2 rounded-xl transition-all font-bold text-xs flex items-center gap-2 flex-shrink-0"
+                            title="Force Delete Ghost User"
+                        >
+                            <FontAwesomeIcon icon={faTrash} />
+                            <span className="hidden sm:inline">Ghost Purge</span>
+                        </button>
+                    )}
+                </div>
+                <div className="relative w-full">
                     <input
                         type="text"
                         placeholder={t('admin.searchUsers')}
@@ -276,16 +289,6 @@ export const AdminUsersView = () => {
                         <FontAwesomeIcon icon={faSearch} />
                     </div>
                 </div>
-                {currentUserProfile?.isAdmin && (
-                    <button
-                        onClick={() => setIsForceDeleteOpen(true)}
-                        className="ml-4 bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 px-3 py-2 rounded-xl transition-all font-bold text-xs flex items-center gap-2"
-                        title="Force Delete Ghost User"
-                    >
-                        <FontAwesomeIcon icon={faTrash} />
-                        Ghost Purge
-                    </button>
-                )}
             </div>
 
             <div className="flex-1 overflow-hidden bg-dark-900 border border-dark-800 rounded-2xl shadow-xl flex flex-col">
@@ -293,11 +296,11 @@ export const AdminUsersView = () => {
                     <table className="w-full text-left border-collapse">
                         <thead>
                             <tr className="bg-dark-950 text-dark-400 text-xs uppercase tracking-wider border-b border-dark-800">
-                                <th className="p-4 font-bold">{t('nav.users')}</th>
-                                <th className="p-4 font-bold">{t('admin.role')}</th>
-                                <th className="p-4 font-bold">{t('stats.xp')} / {t('stats.level')}</th>
-                                <th className="p-4 font-bold">{t('admin.joined')}</th>
-                                <th className="p-4 font-bold text-right">{t('admin.actions')}</th>
+                                <th className="p-3 md:p-4 font-bold">{t('nav.users')}</th>
+                                <th className="p-3 md:p-4 font-bold">{t('admin.role')}</th>
+                                <th className="hidden md:table-cell p-4 font-bold">{t('stats.xp')} / {t('stats.level')}</th>
+                                <th className="hidden md:table-cell p-4 font-bold">{t('admin.joined')}</th>
+                                <th className="p-3 md:p-4 font-bold text-right">{t('admin.actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-dark-800">
@@ -311,34 +314,34 @@ export const AdminUsersView = () => {
                                         setSelectedUser({ ...user, stats: freshStats });
                                     }}
                                 >
-                                    <td className="p-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-dark-800 flex items-center justify-center text-dark-300 font-bold border border-dark-700 group-hover:border-primary-500 transition-colors">
+                                    <td className="p-3 md:p-4">
+                                        <div className="flex items-center gap-2 md:gap-3">
+                                            <div className="w-8 h-8 rounded-full bg-dark-800 flex items-center justify-center text-dark-300 font-bold border border-dark-700 group-hover:border-primary-500 transition-colors flex-shrink-0">
                                                 {user.username.charAt(0).toUpperCase()}
                                             </div>
-                                            <div>
-                                                <div className="font-bold text-white group-hover:text-primary-400 transition-colors">{user.username}</div>
+                                            <div className="min-w-0">
+                                                <div className="font-bold text-white group-hover:text-primary-400 transition-colors text-sm md:text-base truncate">{user.username}</div>
                                                 {user.email && (
                                                     <div className="text-xs text-dark-400 flex items-center gap-1">
-                                                        <FontAwesomeIcon icon={faEnvelope} className="text-dark-500" />
-                                                        {user.email}
+                                                        <FontAwesomeIcon icon={faEnvelope} className="text-dark-500 flex-shrink-0" />
+                                                        <span className="truncate max-w-[120px] md:max-w-none">{user.email}</span>
                                                     </div>
                                                 )}
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="p-4">
+                                    <td className="p-3 md:p-4">
                                         {user.isAdmin ? (
                                             <span className="bg-purple-500/10 text-purple-400 px-2 py-1 rounded text-xs font-bold border border-purple-500/20 flex w-fit items-center gap-1">
-                                                <FontAwesomeIcon icon={faUserShield} /> {t('role.admin')}
+                                                <FontAwesomeIcon icon={faUserShield} /><span className="hidden sm:inline"> {t('role.admin')}</span>
                                             </span>
                                         ) : (
                                             <span className="text-dark-400 text-sm flex items-center gap-1">
-                                                <FontAwesomeIcon icon={faUser} /> {t('role.user')}
+                                                <FontAwesomeIcon icon={faUser} /><span className="hidden sm:inline"> {t('role.user')}</span>
                                             </span>
                                         )}
                                     </td>
-                                    <td className="p-4">
+                                    <td className="hidden md:table-cell p-4">
                                         <div className="flex items-center gap-4 text-sm">
                                             <div className="flex items-center gap-1 text-yellow-400 font-bold" title={t('admin.level')}>
                                                 <FontAwesomeIcon icon={faAward} /> {formatNumber(user.stats?.level || 1)}
@@ -363,33 +366,27 @@ export const AdminUsersView = () => {
                                             })()}
                                         </div>
                                     </td>
-                                    <td className="p-4 text-dark-400 text-sm">
+                                    <td className="hidden md:table-cell p-4 text-dark-400 text-sm">
                                         {new Date(user.createdAt).toLocaleDateString()}
                                     </td>
-                                    <td className="p-4 text-right" onClick={e => e.stopPropagation()}>
-                                        <div className="flex justify-end gap-2">
+                                    <td className="p-3 md:p-4 text-right" onClick={e => e.stopPropagation()}>
+                                        <div className="flex justify-end gap-1.5">
                                             {currentUserProfile?.isAdmin && (
                                                 <button
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        openPermissionsModal(user);
-                                                    }}
-                                                    className="text-xs font-bold px-3 py-1 rounded border border-dark-700 hover:bg-dark-800 text-purple-400 hover:text-purple-300 transition-colors"
+                                                    onClick={(e) => { e.stopPropagation(); openPermissionsModal(user); }}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-dark-700 hover:bg-dark-800 text-purple-400 hover:text-purple-300 transition-colors"
                                                     title={t('admin.managePermissions')}
                                                 >
-                                                    <FontAwesomeIcon icon={faKey} />
+                                                    <FontAwesomeIcon icon={faKey} className="text-xs" />
                                                 </button>
                                             )}
                                             {(currentUserProfile?.isAdmin || currentUserProfile?.permissions?.includes('delete_users')) && (
                                                 <button
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleDeleteUserClick(user);
-                                                    }}
-                                                    className="text-xs font-bold px-3 py-1 rounded border border-dark-700 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
+                                                    onClick={(e) => { e.stopPropagation(); handleDeleteUserClick(user); }}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-dark-700 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
                                                     title={t('action.delete')}
                                                 >
-                                                    <FontAwesomeIcon icon={faTrash} />
+                                                    <FontAwesomeIcon icon={faTrash} className="text-xs" />
                                                 </button>
                                             )}
                                         </div>
